@@ -52,5 +52,23 @@ Record verified bugs and fixes here.
 - Explain changes step by step.
 - Never expose credentials.
 
+
+## Project Knowledge Navigation
+
+Before answering project questions, read:
+
+[[01-Project-Reference/00-Project-Map|NextCode Project Map]]
+
+Use the Project Map to find task-relevant notes.
+
+Only read documentation under
+01-Project-Reference for normal project context.
+
+Do not read 02-Development-History unless
+the user explicitly requests historical information.
+
+Relevant source code should be checked when needed.
+
+
 ## Last Updated
 2026-11-14

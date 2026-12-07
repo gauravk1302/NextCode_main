@@ -1,0 +1,100 @@
+services:
+  auth:
+    image: nextcode-auth
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    env_file: ./services/auth/.env
+    environment:
+      REDIS_URL: redis://nextcode-redis:6379
+    volumes:
+      - ./services/auth/serviceAccountKey.json:/app/services/auth/serviceAccountKey.json:ro
+    networks:
+      - nextcode
+
+  project:
+    image: nextcode-project
+    build:
+      context: .
+      dockerfile: services/project/Dockerfile
+    env_file: ./services/project/.env
+    networks:
+      - nextcode
+
+  ai:
+    image: nextcode-ai
+    build:
+      context: .
+      dockerfile: services/ai/Dockerfile
+    env_file: ./services/ai/.env
+    environment:
+      FILE_SERVICE_URL: http://file:8003
+      AUTH_SERVICE_URL: http://auth:8001
+    networks:
+      - nextcode
+
+  frontend:
+    image: nextcode-frontend
+    build: ../frontend
+    env_file: ../frontend/.env
+    ports:
+      - "5173:5173"
+    networks:
+      - nextcode
+
+  gateway:
+    image: nextcode-gateway
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    env_file: ./gateway/.env
+    environment:
+      REDIS_URL: redis://nextcode-redis:6379
+      AUTH_SERVICE: http://auth:8001
+      FILE_SERVICE: http://file:8003
+      PROJECT_SERVICE: http://project:8002
+      AI_SERVICE: http://ai:8005
+      PAYMENT_SERVICE: http://payment:8006
+      TERMINAL_SERVICE: http://terminal:8004
+    ports:
+      - "8000:8000"
+    networks:
+      - nextcode
+
+  payment:
+    image: nextcode-payment
+    build:
+      context: .
+      dockerfile: services/payment/Dockerfile
+    env_file: ./services/payment/.env
+    environment:
+      AUTH_SERVICE_URL: http://auth:8001
+    networks:
+      - nextcode
+
+  terminal:
+    image: nextcode-terminal
+    build:
+      context: .
+      dockerfile: services/terminal/Dockerfile
+    env_file: ./services/terminal/.env
+    environment:
+      FILE_SERVICE_URL: http://file:8003
+    ports:
+      - "127.0.0.1:8004:8004"
+    networks:
+      - nextcode
+
+  file:
+    image: nextcode-file
+    build:
+      context: .
+      dockerfile: services/file/Dockerfile
+    env_file: ./services/file/.env
+    networks:
+      - nextcode
+
+networks:
+  nextcode:
+    external: true
+    name: nextcode-net
