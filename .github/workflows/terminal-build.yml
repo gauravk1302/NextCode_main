@@ -1,0 +1,27 @@
+name: Terminal Docker Build 
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/services/terminal/**'
+      - 'backend/.dockerignore'
+      - '.github/workflows/terminal-build.yml'
+
+permissions: 
+  contents: read 
+
+
+jobs: 
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out NextCode
+        uses: actions/checkout@v6
+        with:
+           persist-credentials: false
+
+      - name: Build Terminal Image 
+        run: docker build -f backend/services/terminal/Dockerfile -t nextcode-terminal:ci ./backend
