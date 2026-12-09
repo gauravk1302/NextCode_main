@@ -1,0 +1,26 @@
+name: AI Docker Build
+
+on: 
+ workflow_dispatch:
+ pull_request:
+    branches: [main]
+    paths:
+      - 'backend/services/ai/**'
+      - 'backend/.dockerignore'
+      - '.github/workflows/ai-build.yml'
+
+permissions: 
+  contents: read
+
+jobs:
+  build: 
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out NextCode
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build AI Image
+        run: docker build -f backend/services/ai/Dockerfile -t nextcode-ai:ci ./backend
