@@ -1,0 +1,26 @@
+name: Project Docker Build
+
+on: 
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/services/project/**'
+      - 'backend/.dockerignore'
+      - '.github/workflows/project-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+   build:
+     runs-on: ubuntu-latest
+     timeout-minutes: 15
+     steps:
+       - name: Check out NextCode
+         uses: actions/checkout@v6
+         with: 
+           persist-credentials: false
+
+       - name: Build Project Image
+         run: docker build -f backend/services/project/Dockerfile -t nextcode-project:ci ./backend 
