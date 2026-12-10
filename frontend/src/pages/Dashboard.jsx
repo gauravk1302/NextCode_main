@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../utils/firebase";
 import { login } from "../features/login";
@@ -46,10 +46,16 @@ function Dashboard() {
   // ===================================================
 
   const [activeSection, setActiveSection] = useState("Projects");
-  const [loadingProjects, setLoadingProjects] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [loaded, setLoaded] = useState(null);
+
+  const loadingProjects =
+    loaded?.user !== userdata ||
+    loaded?.section !== activeSection ||
+    loaded?.revision !== revision;
 
   // ===================================================
   // LOGIN
@@ -85,54 +91,46 @@ function Dashboard() {
   };
 
   // ===================================================
-  // FETCH ALL PROJECTS
-  // ===================================================
-
-  const fetchProjects = async () => {
-    try {
-      setLoadingProjects(true);
-      const data = await getProjects();
-      dispatch(setProjects(data?.projects || []));
-    } catch (error) {
-      console.log("Get projects error:", error);
-      dispatch(setProjects([]));
-    } finally {
-      setLoadingProjects(false);
-    }
-  };
-
-  // ===================================================
-  // FETCH STARRED PROJECTS
-  // ===================================================
-
-  const fetchStarredProjects = async () => {
-    try {
-      setLoadingProjects(true);
-      const data = await getStarredProjects();
-      dispatch(setProjects(data?.projects || []));
-    } catch (error) {
-      console.log("Get starred projects error:", error);
-      dispatch(setProjects([]));
-    } finally {
-      setLoadingProjects(false);
-    }
-  };
-
-  // ===================================================
   // LOAD PROJECTS
   // ===================================================
 
   useEffect(() => {
-    if (!userdata) {
-      return;
+    if (!userdata) return;
+
+    let ignore = false;
+
+    async function loadProjects() {
+      try {
+        const fetchList =
+          activeSection === "Starred" ? getStarredProjects : getProjects;
+
+        const data = await fetchList();
+
+        if (!ignore) {
+          dispatch(setProjects(data?.projects || []));
+        }
+      } catch (error) {
+        if (ignore) return;
+
+        console.error("Get projects error:", error);
+        dispatch(setProjects([]));
+      } finally {
+        if (!ignore) {
+          setLoaded({
+            user: userdata,
+            section: activeSection,
+            revision,
+          });
+        }
+      }
     }
 
-    if (activeSection === "Starred") {
-      fetchStarredProjects();
-    } else {
-      fetchProjects();
-    }
-  }, [userdata, activeSection]);
+    loadProjects();
+
+    return () => {
+      ignore = true;
+    };
+  }, [userdata, activeSection, revision, dispatch]);
 
   // ===================================================
   // TOGGLE STAR
@@ -159,8 +157,8 @@ function Dashboard() {
       // ALL PROJECTS PAGE
       dispatch(
         setProjects(
-          projects.map((p) => (p._id === project._id ? data.project : p))
-        )
+          projects.map((p) => (p._id === project._id ? data.project : p)),
+        ),
       );
     } catch (error) {
       console.log("Toggle star error:", error);
@@ -223,7 +221,7 @@ function Dashboard() {
       setActiveSection("Projects");
 
       // REFRESH PROJECTS
-      await fetchProjects();
+      setRevision((v) => v + 1);
     } catch (error) {
       console.log("Create project error:", error);
     }
@@ -350,8 +348,7 @@ function Dashboard() {
               text-zinc-400
             "
           >
-            Sign in to access your projects
-            and continue building.
+            Sign in to access your projects and continue building.
           </p>
 
           <button
@@ -392,8 +389,7 @@ function Dashboard() {
               text-zinc-600
             "
           >
-            By continuing you agree to our
-            Terms & Privacy Policy.
+            By continuing you agree to our Terms & Privacy Policy.
           </p>
         </div>
       </div>
@@ -606,8 +602,7 @@ function Dashboard() {
                     text-zinc-400
                   "
                 >
-                  Ready to build something
-                  amazing today?
+                  Ready to build something amazing today?
                 </p>
               </div>
 

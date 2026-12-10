@@ -54,7 +54,9 @@ export const chatWithAI = async ({
         data?.message ||
         message;
 
-    } catch {}
+    } catch {
+      // Keep the default error message if the response is not valid JSON.
+    }
 
     throw new Error(
       message
