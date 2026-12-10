@@ -1,8 +1,16 @@
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDispatch } from "react-redux";
-import { Code2, Eye, Maximize2, Minimize2, Files, Bot, TerminalSquare } from "lucide-react";
+import {
+  Code2,
+  Eye,
+  Maximize2,
+  Minimize2,
+  Files,
+  Bot,
+  TerminalSquare,
+} from "lucide-react";
 
 import Explorer from "../components/Explorer";
 import Editor from "../components/Editor";
@@ -53,12 +61,7 @@ export default function ProjectPage() {
   // =================================================
   // LOAD PROJECT
   // =================================================
-  useEffect(() => {
-    if (!id) return;
-    loadProject();
-  }, [id]);
-
-  const loadTree = async () => {
+  const loadTree = useCallback(async () => {
     try {
       const data = await getTree(id);
       const nextTree = Array.isArray(data?.tree) ? data.tree : [];
@@ -66,17 +69,26 @@ export default function ProjectPage() {
     } catch (error) {
       console.error("Tree loading error:", error);
     }
-  };
+  }, [id]);
 
-  const loadProject = async () => {
-    try {
-      await loadTree();
-      const data = await getProjectById(id);
-      if (data?.project) dispatch(setCurrentProject(data.project));
-    } catch (error) {
-      console.error("Project loading error:", error);
-    }
-  };
+  useEffect(() => {
+    if (!id) return;
+
+    const loadProject = async () => {
+      try {
+        await loadTree();
+        const data = await getProjectById(id);
+
+        if (data?.project) {
+          dispatch(setCurrentProject(data.project));
+        }
+      } catch (error) {
+        console.error("Project loading error:", error);
+      }
+    };
+
+    loadProject();
+  }, [id, dispatch, loadTree]);
 
   // =================================================
   // HANDLERS
@@ -133,7 +145,9 @@ export default function ProjectPage() {
         </div>
 
         {/* EXPLORER */}
-        <div className={`${mobilePane === "explorer" ? "flex" : "hidden"} w-full md:flex md:w-auto`}>
+        <div
+          className={`${mobilePane === "explorer" ? "flex" : "hidden"} w-full md:flex md:w-auto`}
+        >
           <AnimatePresence initial={false}>
             {showExplorer && (
               <Explorer
@@ -168,10 +182,16 @@ export default function ProjectPage() {
                 exit={{ opacity: 0, scale: 0.9 }}
                 type="button"
                 onClick={() => setIsPreviewFullscreen((v) => !v)}
-                title={isPreviewFullscreen ? "Exit fullscreen" : "Fullscreen preview"}
+                title={
+                  isPreviewFullscreen ? "Exit fullscreen" : "Fullscreen preview"
+                }
                 className="pointer-events-auto flex items-center justify-center rounded-lg border border-white/10 bg-black/90 p-1.5 text-zinc-400 shadow-lg shadow-black/60 backdrop-blur transition-colors hover:border-[#E8FF3F]/50 hover:text-[#E8FF3F] sm:p-2"
               >
-                {isPreviewFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                {isPreviewFullscreen ? (
+                  <Minimize2 size={13} />
+                ) : (
+                  <Maximize2 size={13} />
+                )}
               </motion.button>
             )}
 
@@ -183,7 +203,9 @@ export default function ProjectPage() {
                   setIsPreviewFullscreen(false);
                 }}
                 className={`relative flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
-                  !showPreview ? "text-black" : "text-zinc-500 hover:text-[#A78BFA]"
+                  !showPreview
+                    ? "text-black"
+                    : "text-zinc-500 hover:text-[#A78BFA]"
                 }`}
               >
                 {!showPreview && (
@@ -201,7 +223,9 @@ export default function ProjectPage() {
                 type="button"
                 onClick={() => setShowPreview(true)}
                 className={`relative flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
-                  showPreview ? "text-black" : "text-zinc-500 hover:text-[#A78BFA]"
+                  showPreview
+                    ? "text-black"
+                    : "text-zinc-500 hover:text-[#A78BFA]"
                 }`}
               >
                 {showPreview && (
@@ -286,7 +310,9 @@ export default function ProjectPage() {
         </div>
 
         {/* AI CHAT */}
-        <div className={`${mobilePane === "chat" ? "flex" : "hidden"} w-full md:flex md:w-auto`}>
+        <div
+          className={`${mobilePane === "chat" ? "flex" : "hidden"} w-full md:flex md:w-auto`}
+        >
           <AnimatePresence initial={false}>
             {showAIChat && (
               <AiChat

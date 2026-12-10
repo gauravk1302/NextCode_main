@@ -53,12 +53,12 @@ export default function Preview({ tree = [] }) {
     }
 
     if (js) {
-      const script = `<script>\n${js}\n<\/script>`;
+      const script = `<script>\n${js}\n</script>`;
       html = html.includes("</body>") ? html.replace("</body>", `${script}</body>`) : html + script;
     }
 
     return html;
-  }, [tree, refreshKey]);
+  }, [tree]);
 
   return (
     <div className="flex h-full w-full flex-col bg-white">

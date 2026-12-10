@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { getMe } from "./features/me";
 import { useDispatch } from "react-redux";
 import { setUserdata, setAuthChecked } from "./redux/userSlice";
@@ -25,7 +25,7 @@ function App() {
       }
     };
     getUser();
-  }, []);
+  }, [dispatch]);
 
   return (
     <Routes>

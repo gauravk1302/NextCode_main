@@ -1,5 +1,5 @@
 import MonacoEditor from "@monaco-editor/react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Circle, X } from "lucide-react";
 import { updateFile } from "../features/file";
@@ -34,32 +34,37 @@ const definePlainTheme = (monaco) => {
 };
 
 export default function Editor({ activeTab, openTabs, setOpenTabs, setActiveTab }) {
-  const [code, setCode] = useState("");
+  const current = openTabs.find((tab) => tab._id === activeTab?._id) ?? activeTab;
+  const code = current?.draft ?? current?.content ?? "";
+  const isDirty = code !== (current?.content ?? "");
 
-  useEffect(() => {
-    setCode(activeTab?.content || "");
-  }, [activeTab]);
+  const setCode = (value) => {
+    setOpenTabs((tabs) =>
+      tabs.map((tab) =>
+        tab._id === activeTab._id ? { ...tab, draft: value } : tab
+      )
+    );
+  };
 
-  const isDirty = useMemo(
-    () => activeTab && code !== (activeTab.content || ""),
-    [code, activeTab]
-  );
-
-  // Silent save (Ctrl+S) - button nahi dikhega
-  const save = async () => {
+  const save = useCallback(async () => {
     if (!activeTab || !isDirty) return;
+    const id = activeTab._id;
 
     try {
-      await updateFile(activeTab._id, code);
-
-      setActiveTab({ ...activeTab, content: code });
+      await updateFile(id, code);
+      setActiveTab((tab) => tab?._id === id ? { ...tab, content: code } : tab);
       setOpenTabs((tabs) =>
-        tabs.map((tab) => (tab._id === activeTab._id ? { ...tab, content: code } : tab))
+        tabs.map((tab) => {
+          if (tab._id !== id) return tab;
+          const updated = { ...tab, content: code };
+          if (updated.draft === code) delete updated.draft;
+          return updated;
+        })
       );
     } catch (error) {
-      console.log(error);
+      console.error("Save failed:", error);
     }
-  };
+  }, [activeTab, code, isDirty, setActiveTab, setOpenTabs]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -71,7 +76,7 @@ export default function Editor({ activeTab, openTabs, setOpenTabs, setActiveTab 
 
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [code, activeTab]);
+  }, [save]);
 
   const closeTab = (e, tab) => {
     e.stopPropagation();
@@ -107,7 +112,7 @@ export default function Editor({ activeTab, openTabs, setOpenTabs, setActiveTab 
           {openTabs.map((tab) => {
             const active = activeTab._id === tab._id;
             const { icon: Icon, color } = getFileMeta(tab.name);
-            const dirty = active ? isDirty : false;
+            const dirty = tab.draft != null && tab.draft !== (tab.content ?? "");
 
             return (
               <motion.div
@@ -117,7 +122,7 @@ export default function Editor({ activeTab, openTabs, setOpenTabs, setActiveTab 
                 animate={{ opacity: 1, width: "auto" }}
                 exit={{ opacity: 0, width: 0 }}
                 transition={{ duration: 0.15 }}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => setActiveTab({ ...tab, draft: undefined })}
                 className={`group relative flex h-full cursor-pointer items-center gap-2 whitespace-nowrap border-r border-white/10 px-3.5 transition-colors ${
                   active
                     ? "bg-white/[0.06] text-white"

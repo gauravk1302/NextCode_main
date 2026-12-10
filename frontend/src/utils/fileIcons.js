@@ -1,7 +1,4 @@
 import {
-  FileCode2,
-  Braces,
-  Palette,
   FileText,
   Settings2,
   Image as ImageIcon,

@@ -26,6 +26,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install dependencies
+        run: npm --prefix frontend ci
+
+      - name: Run ESLint
+        run: npm --prefix frontend run lint
+
 
       - name: Run Unit Tests
         run: node --test frontend/src/utils/TimeAgo.test.js

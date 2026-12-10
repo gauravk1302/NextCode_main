@@ -111,7 +111,7 @@ export default function Terminal({
 
       try {
         await navigator.clipboard.writeText(text);
-      } catch (err) {
+      } catch {
         try {
           const area = document.createElement("textarea");
           area.value = text;
