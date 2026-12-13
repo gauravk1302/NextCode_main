@@ -23,5 +23,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run File Unit Tests
+        run: node --test backend/services/file/utils/tree.test.js
+
       - name: Build File Image
         run: docker build -f backend/services/file/Dockerfile -t nextcode-file:ci ./backend
