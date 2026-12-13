@@ -24,5 +24,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with: 
+          node-version: 22
+
+      - name: Run Gateway Unit Tests
+        run: node --test backend/gateway/controllers/user.controller.test.js
+
       - name: Build Gateway image
         run: docker build -f backend/gateway/Dockerfile -t nextcode-gateway:ci ./backend
