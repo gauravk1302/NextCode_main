@@ -22,5 +22,16 @@ jobs:
          with: 
            persist-credentials: false
 
+       - name: Setup Node.js
+         uses: actions/setup-node@v4
+         with:
+          node-version: 22
+
+       - name: Install Project Dependencies
+         run: npm --prefix backend/services/project ci
+
+       - name: Run Project Unit Tests
+         run: node --test backend/services/project/models/project.model.test.js
+
        - name: Build Project Image
          run: docker build -f backend/services/project/Dockerfile -t nextcode-project:ci ./backend 
