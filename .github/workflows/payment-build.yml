@@ -22,5 +22,16 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Payment Dependencies
+        run: npm --prefix backend/services/payment ci
+
+      - name: Run Payment Unit Tests
+        run: node --test backend/services/payment/models/payment.model.test.js
+
       - name: Build Payment Image 
         run: docker build -f backend/services/payment/Dockerfile -t nextcode-payment:ci ./backend
