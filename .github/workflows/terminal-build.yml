@@ -23,5 +23,13 @@ jobs:
         with:
            persist-credentials: false
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Terminal Unit Tests
+        run: node --test backend/services/terminal/utils/terminalSize.test.js
+
       - name: Build Terminal Image 
         run: docker build -f backend/services/terminal/Dockerfile -t nextcode-terminal:ci ./backend
