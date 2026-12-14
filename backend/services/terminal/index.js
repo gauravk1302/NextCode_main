@@ -9,6 +9,7 @@ import { watch as fsWatch } from "fs";
 import path from "path";
 import os from "os";
 import pty from "node-pty";
+import { normalizeCols, normalizeRows } from "./utils/terminalSize.js";
 
 // =====================================================
 // CONFIG
@@ -151,36 +152,6 @@ const workspace = (projectId) => {
   return path.join(
     WORKSPACE_ROOT,
     String(projectId)
-  );
-};
-
-// -----------------------------------------------------
-// Normalize terminal dimensions
-// -----------------------------------------------------
-
-const normalizeCols = (cols) => {
-  const value = Number(cols);
-
-  if (!Number.isFinite(value)) {
-    return 80;
-  }
-
-  return Math.max(
-    20,
-    Math.min(Math.floor(value), 500)
-  );
-};
-
-const normalizeRows = (rows) => {
-  const value = Number(rows);
-
-  if (!Number.isFinite(value)) {
-    return 30;
-  }
-
-  return Math.max(
-    5,
-    Math.min(Math.floor(value), 200)
   );
 };
 
