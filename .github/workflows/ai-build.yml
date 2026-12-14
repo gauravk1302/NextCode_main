@@ -22,5 +22,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run AI Unit Tests
+        run: node --test backend/services/ai/utils/taskType.test.js
+
       - name: Build AI Image
         run: docker build -f backend/services/ai/Dockerfile -t nextcode-ai:ci ./backend
