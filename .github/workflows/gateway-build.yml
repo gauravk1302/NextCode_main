@@ -34,3 +34,12 @@ jobs:
 
       - name: Build Gateway image
         run: docker build -f backend/gateway/Dockerfile -t nextcode-gateway:ci ./backend
+
+      - name: Scan Gateway Image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: nextcode-gateway:ci
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
