@@ -15,7 +15,7 @@ RUN npm ci --omit=dev
 ## Stage 2 - Runtime
 FROM alpine:3.25 AS runtime
 
-RUN apk add --no-cache libstdc++ libatomic ca-certificates dumb-init \
+RUN apk add --no-cache 'busybox>=1.38.0-r12' 'busybox-binsh>=1.38.0-r12' 'ssl_client>=1.38.0-r12' libstdc++ libatomic ca-certificates dumb-init \
     && addgroup -g 1000 node \
     && adduser -D -u 1000 -G node node
 
