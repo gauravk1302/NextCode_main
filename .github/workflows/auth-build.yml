@@ -34,3 +34,12 @@ jobs:
 
       - name: Build Auth Image
         run: docker build -f backend/services/auth/Dockerfile -t nextcode-auth:ci ./backend
+
+      - name: Scan Auth Image With Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: nextcode-auth:ci
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '0'
