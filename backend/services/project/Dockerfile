@@ -1,13 +1,29 @@
-FROM node:22-alpine
+# Stage 1
+FROM node:22.24.0-alpine3.25 AS builder
 
 WORKDIR /app/services/project
 
 COPY services/project/package.json services/project/package-lock.json ./
+
 RUN npm ci --omit=dev
 
-COPY services/project ./
+# Stage 2 
+FROM alpine:3.25 AS runtime
 
+RUN apk add --no-cache 'busybox>=1.38.0-r12' 'busybox-binsh>=1.38.0-r12' 'ssl_client>=1.38.0-r12' libstdc++ libatomic ca-certificates dumb-init \
+    && addgroup -g 1000 node \
+    && adduser -D -u 1000 -G node node
+
+COPY --from=builder /usr/local/bin/node /usr/local/bin/node
+
+WORKDIR /app/services/project
+
+COPY --from=builder /app/services/project/node_modules ./node_modules
+
+COPY services/project ./
 ENV NODE_ENV=production
 USER node
+RUN node --version && node --check index.js
 EXPOSE 8002
-CMD [ "node","index.js" ]
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "index.js"]
