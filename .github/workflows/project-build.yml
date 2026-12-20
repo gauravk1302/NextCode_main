@@ -35,3 +35,12 @@ jobs:
 
        - name: Build Project Image
          run: docker build -f backend/services/project/Dockerfile -t nextcode-project:ci ./backend 
+
+       - name: Scan Project Image with Trivy
+         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+         with:
+           image-ref: nextcode-project:ci
+           format: table
+           scanners: vuln
+           severity: HIGH,CRITICAL
+           exit-code: '0'
